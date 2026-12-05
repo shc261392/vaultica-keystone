@@ -25,6 +25,7 @@
     "build": "tsx scripts/build-tokens.ts",
     "build:social": "tsx scripts/build-social.ts",
     "build:logo": "tsx scripts/build-company-logo.ts",
+    "build:app-logo": "tsx scripts/build-app-logo.ts",
     "validate": "tsx scripts/validate.ts",
     "prebuild": "tsx scripts/validate.ts",
     "watch": "nodemon --watch tokens --ext json --exec 'tsx scripts/build-tokens.ts'",
@@ -85,7 +86,9 @@
     ],
     "overrides": {
       "re2js": ">=2.8.7",
-      "katex": ">=0.18.2"
+      "katex": ">=0.18.2",
+      "cross-spawn": "^7.1.1",
+      "minimatch": ">=11.0.8"
     }
   }
 }

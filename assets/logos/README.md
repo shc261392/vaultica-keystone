@@ -13,25 +13,31 @@
 
 Never write the name as two words ("Blink Vault"). The assistant is referred to as BlinkVault.
 
-## The mark — "Stacked B"
+## The mark — "Orbit"
 
-A rounded-square tile with a solid B built from two stacked blocks: the
-product's initial, and saved items piling up in the vault. One path; legible at 16px.
-Replaced the earlier lens/eye mark ("the slot") on 2026-10-12.
+A rounded-square tile with an open ring and a dot resting in its gap: the moment
+something is caught and kept. Chosen 2026-12-05 (replaced the "Stacked B", which
+replaced the lens/eye "slot" mark on 2026-10-12). Legible at 16px.
+
+**Source of truth:** `scripts/build-app-logo.ts` (`pnpm build:app-logo`). It writes every
+SVG below and renders the PNG/ICO icons; never hand-edit those files.
 
 ```svg
-<!-- 32×32 grid -->
+<!-- 32×32 grid: ring centre 16,16, r 7.5, stroke 3, gap 12→3 o'clock, drawn as a filled outline -->
 <rect x="2" y="2" width="28" height="28" rx="8" fill="#0A7C86"/>
-<path d="M10.5 7H17A4 4 0 0 1 17 15H13.5V17H19A4 4 0 0 1 19 25H10.5A1.5 1.5 0 0 1 9 23.5V8.5A1.5 1.5 0 0 1 10.5 7Z" fill="#FFFFFF"/>
+<path d="M25 16A9 9 0 1 1 16 7A1.5 1.5 0 0 1 16 10A6 6 0 1 0 22 16A1.5 1.5 0 0 1 25 16Z" fill="#FFFFFF"/>
+<path d="M23.55 10.7A2.25 2.25 0 1 1 19.05 10.7A2.25 2.25 0 1 1 23.55 10.7Z" fill="#FFFFFF"/>
 ```
 
-| Variant  | Tile      | B         |
-| -------- | --------- | --------- |
-| Light UI | `#0A7C86` | `#FFFFFF` |
-| Dark UI  | `#3CC8D0` | `#0E1013` |
-| Mono     | `currentColor`, B cut out with `fill-rule="evenodd"` | |
+| Variant  | Tile      | Ring + dot |
+| -------- | --------- | ---------- |
+| Light UI | `#0A7C86` | `#FFFFFF`  |
+| Dark UI  | `#3CC8D0` | `#0E1013`  |
+| Mono     | `currentColor`, ring and dot cut out with `fill-rule="evenodd"` | |
 
-Motion: none. No looping pulse.
+Rules: never animate the mark spinning (it would read as a loading spinner), keep the
+dot separate from the ring, no glow. "Orbit" is an internal name only: an iOS app in
+the same category is called Orbit, so never use it publicly.
 
 ## Files
 
@@ -48,6 +54,7 @@ Motion: none. No looping pulse.
 | `icon-192.png`          | 192px PWA icon                                 | PNG    |
 | `icon-512.png`          | 512px PWA icon                                 | PNG    |
 | `icon-maskable-512.png` | 512px maskable PWA icon (20% safe zone)        | PNG    |
+| `bot-avatar.svg` / `.png` | Full-bleed chat-bot avatar (circle-safe)     | SVG/PNG |
 
 ## Vaultica company mark — "Chevron shield"
 

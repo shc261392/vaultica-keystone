@@ -31,7 +31,7 @@ const C = {
 
 const FONT = "Geist, 'Geist Variable', sans-serif";
 
-// Inner elements of the Stacked B mark (32x32 viewBox) from assets/logos/mark.svg.
+// Inner elements of the Orbit mark (32x32 viewBox) from assets/logos/mark.svg.
 const markSvg = readFileSync(join(ROOT, 'assets', 'logos', 'mark.svg'), 'utf8');
 const markInner = markSvg.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
 
