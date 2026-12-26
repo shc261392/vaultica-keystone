@@ -262,7 +262,7 @@ function LogoPreview() {
             )}
           </div>
           <p className="mt-3 text-sm text-vault-text-secondary">
-            {bgMode === 'light' ? 'blink-vault-logo-light.svg' : 'blink-vault-logo-dark.svg'}
+            {bgMode === 'light' ? 'wordmark-light.svg' : 'wordmark-dark.svg'}
           </p>
         </div>
 
@@ -278,7 +278,7 @@ function LogoPreview() {
               className="max-w-full max-h-24 object-contain"
             />
           </div>
-          <p className="mt-3 text-sm text-vault-text-secondary">blink-icon.svg</p>
+          <p className="mt-3 text-sm text-vault-text-secondary">mark.svg</p>
         </div>
 
         {/* Favicon */}
