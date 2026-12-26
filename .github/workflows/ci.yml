@@ -1,13 +1,55 @@
 name: CI
 
-# Intentionally blank. Testing and deployment are run locally through package.json
-# scripts; see docs/guide/testing-and-deployment.md. Manual trigger only, so it never
-# runs on its own.
+# Quick checks only, each job capped at 2 minutes. The full gate is `pnpm verify`, run by
+# hand; there is no deploy workflow. See docs/guide/testing-and-deployment.md.
 on:
+  pull_request:
+  push:
+    branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  noop:
+  check:
+    name: Check (Node ${{ matrix.node }})
     runs-on: ubuntu-latest
+    timeout-minutes: 2
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [24, 26]
     steps:
-      - run: "true"
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+      - uses: biomejs/setup-biome@v2
+        with:
+          version: 2.6.12
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+
+  preview:
+    name: Preview app
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: preview/pnpm-lock.yaml
+      - run: pnpm preview:install --frozen-lockfile
+      - run: pnpm preview:typecheck
+      - run: pnpm example:tailwind
+      - run: pnpm preview:build

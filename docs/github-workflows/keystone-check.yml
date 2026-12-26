@@ -3,6 +3,9 @@
 # Copy this file to your consumer project's .github/workflows/ directory.
 # It checks that the keystone submodule is up to date and tokens are built.
 #
+# For public repos only. In a private repo run the same checks by hand and save the Actions
+# quota: pnpm check:keystone && pnpm check:tokens (see docs/INTEGRATION-GUIDE.md).
+#
 # Usage in consumer project:
 #   1. Copy to .github/workflows/keystone-check.yml
 #   2. Adjust paths if keystone is in a different location
@@ -16,27 +19,21 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   check-keystone:
     name: Verify Keystone Tokens
     runs-on: ubuntu-latest
+    timeout-minutes: 2
 
     steps:
       - name: Checkout with submodules
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           submodules: recursive
           fetch-depth: 0
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: pnpm
-          cache-dependency-path: vaultica-keystone/pnpm-lock.yaml
 
       - name: Check keystone submodule version
         id: version-check
@@ -92,11 +89,10 @@ jobs:
         run: |
           echo "🔍 Verifying token hash..."
 
-          # Calculate current hash
+          # Same files and order as vaultica-keystone/scripts/verify-token-hash.ts
           CURRENT_HASH=$(cat vaultica-keystone/dist/theme.css \
             vaultica-keystone/dist/tailwind.config.js \
-            vaultica-keystone/dist/tokens.js \
-            vaultica-keystone/dist/tokens.d.ts 2>/dev/null | sha256sum | cut -d' ' -f1)
+            vaultica-keystone/dist/tokens.js | sha256sum | cut -d' ' -f1)
 
           STORED_HASH=$(cat .keystone-hash | tr -d '[:space:]')
 

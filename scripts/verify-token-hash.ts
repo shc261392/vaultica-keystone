@@ -97,7 +97,7 @@ function verify(): void {
     console.error(`   Current:  ${currentHash.slice(0, 16)}...`);
     console.error('');
     console.error('   If this change is intentional, update the hash:');
-    console.error('   pnpm check:tokens --update');
+    console.error('   pnpm check:tokens:update');
 
     if (isCI) {
       process.exit(1);

@@ -2,18 +2,19 @@
   "version": 1,
   "docs": {
     "docs/truth/DEVOPS.md": {
-      "docHash": "34a81a7ef60302d9",
-      "verifiedAt": "2026-12-26T20:35:20.509Z",
+      "docHash": "82c63a0f6c824da2",
+      "verifiedAt": "2026-12-26T20:37:15.623Z",
       "files": {
-        ".github/workflows/ci.yml": "f27f8e45efe52cda59cb5efd1e3b2375d7c44507",
+        ".github/workflows/ci.yml": "bcb766e47c419c6851f12b71af095d04bbd5baca",
         ".husky/pre-commit": "e6ba709ebde2606ba603bbb15102efc633580d93",
-        "package.json": "f46d1bcec5f081f75767dd42cfa89f751669ce29"
+        "package.json": "97ef89009efb1052162967d66152f04d6e872b10"
       },
       "last": {
         "changed": [
+          ".github/workflows/ci.yml",
           "package.json"
         ],
-        "reason": "Updated pins: pnpm 10.34.10, Node 24.24.0, TypeScript 7, markdownlint-cli2 0.25; dropped unneeded overrides"
+        "reason": "CI is now two quick jobs; added check, check:dist, check:audit and test scripts; Biome version pinned"
       }
     }
   }
