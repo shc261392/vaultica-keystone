@@ -12,7 +12,7 @@
 | `scripts/` | Build and validation tools                  | ✅     |
 | `dist/`    | Generated CSS/JS outputs                    | ✅     |
 | `preview/` | Next.js preview app                         | ✅     |
-| `.github/` | CI workflows                                | ✅     |
+| `.github/` | Quick CI checks                             | ✅     |
 
 ## Quick Reference
 
@@ -25,11 +25,7 @@ pnpm run preview    # Start preview app
 
 ## Brand Decisions
 
-- **Color**: OKLCH-based, brand blue `#27abec`
-- **Typography**: Inter + JetBrains Mono
-- **Aesthetic**: Industrial Elegance (heavy borders, high contrast, 2026 professional)
-- **Theme**: Dark-only
-- **Tagline**: "AI-ready in a Blink."
+See [`HUMAN-REVIEW.md`](HUMAN-REVIEW.md) (decisions) and [`ai/brand-context.md`](ai/brand-context.md).
 
 ---
 

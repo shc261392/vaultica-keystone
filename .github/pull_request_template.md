@@ -4,6 +4,6 @@
 
 ## Checklist
 
-- [ ] `pnpm run quality` passes
-- [ ] `pnpm run build` succeeds
+- [ ] `pnpm verify` passes
+- [ ] `tokens/` and rebuilt `dist/` are committed together
 - [ ] Token changes tested in preview app

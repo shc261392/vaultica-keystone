@@ -13,11 +13,14 @@ Single Source of Truth for the **BlinkVault** brand. Design tokens, AI context, 
 ## Quick Start
 
 ```bash
-mise install        # Install Node 24
-pnpm install        # Install dependencies
-pnpm run build      # Build tokens
-pnpm run preview    # Preview brand assets
+npm install -g @biomejs/biome@2.6.12   # Linter, installed as a system binary
+pnpm install && pnpm preview:install   # Node 24 or newer, pnpm 10
+pnpm check                             # Quick checks, about 15 seconds
+pnpm build                             # Build tokens
+pnpm preview                           # Preview brand assets
 ```
+
+Coding agents: read [`AGENTS.md`](AGENTS.md) first. Runnable examples are in [`examples/`](examples/).
 
 ## Structure
 
@@ -28,6 +31,8 @@ assets/logos/   Brand logos (SVG)
 dist/           Generated CSS and JS
 preview/        Next.js preview app
 scripts/        Build and validation scripts (truth.mjs checks docs/truth)
+examples/       Runnable consumer examples
+tests/          Tests for dist/ and the scripts
 tools/truth/    Canonical truth-docs tooling, synced to the other repos
 ```
 
@@ -38,7 +43,7 @@ tools/truth/    Canonical truth-docs tooling, synced to the other repos
 Add as a Git submodule:
 
 ```bash
-git submodule add [URL] vaultica-keystone
+git submodule add https://github.com/shc261392/vaultica-keystone.git
 ```
 
 Import the CSS:
@@ -49,10 +54,10 @@ Import the CSS:
 
 **See [Integration Guide](docs/INTEGRATION-GUIDE.md)** for complete setup instructions including:
 
-- Next.js 16 + Tailwind CSS integration
-- Logo and asset usage
-- Favicon and app icons
-- Gatekeeping for token version control
+- Tailwind CSS v4 (and v3) setup
+- Tokens in JavaScript
+- Logos, favicon and app icons
+- Checking the submodule version and token hash
 
 ### For AI Assistants
 
@@ -65,7 +70,8 @@ Point Copilot/Cursor to `ai/brand-context.md` for styling context.
 | `pnpm run build`    | Build tokens to dist/    |
 | `pnpm run validate` | Validate token structure |
 | `pnpm run preview`  | Start preview app        |
-| `pnpm run verify`   | Run all checks (no CI)   |
+| `pnpm check`        | Quick checks, offline    |
+| `pnpm verify`       | Full gate, run by hand   |
 
 Testing and release steps: [Testing and Deployment](docs/guide/testing-and-deployment.md).
 
