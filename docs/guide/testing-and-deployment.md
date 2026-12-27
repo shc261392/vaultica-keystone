@@ -29,7 +29,8 @@ About a minute. It runs, in order and stopping at the first failure:
    1. `pnpm lint` (Biome and markdownlint)
    2. `pnpm typecheck`
    3. `pnpm validate` (token structure)
-   4. `pnpm check:tokens` (token JSON syntax and required files)
+   4. `pnpm check:tokens` (token JSON syntax, required files, no copied colors or fonts in the
+      preview app)
    5. `pnpm check:dist` (`dist/` matches `tokens/`)
    6. `pnpm check:truth` (`node scripts/truth.mjs check`: truth docs vs sources via
       `manifest.json` and `truth.lock.json`; fix a STALE doc, then

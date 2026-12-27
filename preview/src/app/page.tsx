@@ -1,6 +1,7 @@
 'use client';
 
 import * as Tabs from '@radix-ui/react-tabs';
+import vaultTheme from '@tokens/vault-theme.json';
 import {
   Archive,
   ArrowUpDown,
@@ -38,121 +39,35 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 
-// Brand colors from tokens
-const brandColors = {
-  black: {
-    hex: '#363b42',
-    oklch: 'oklch(0.3503 0.014 256.77)',
-    name: 'Brand Black',
-  },
-  white: {
-    hex: '#f0fbff',
-    oklch: 'oklch(0.994 0.0084 197.02)',
-    name: 'Brand White',
-  },
-  blue: {
-    hex: '#27abec',
-    oklch: 'oklch(0.7031 0.1426 236.68)',
-    name: 'Brand Blue',
-  },
+type ThemeName = keyof typeof vaultTheme.theme;
+
+/** Re-applies one theme's tokens to an element's subtree, whatever theme the page uses. */
+const themeStyle = (name: ThemeName) => vaultTheme.theme[name] as React.CSSProperties;
+
+/** Color tokens of one theme, without the names that only alias another token. */
+const themeColors = (name: ThemeName) =>
+  Object.entries(vaultTheme.theme[name]).filter(
+    ([token, value]) =>
+      token.startsWith('--color-') &&
+      !(vaultTheme.theme.blink as Record<string, string>)[token]?.startsWith('var(') &&
+      !value.startsWith('var(')
+  );
+
+/** The family name in a font stack such as "'Geist Variable', 'Geist', sans-serif". */
+const fontName = (stack: string) => stack.split(',')[0].replace(/'| Variable/g, '');
+const sansFont = fontName(vaultTheme.theme.blink['--font-sans']);
+const monoFont = fontName(vaultTheme.theme.blink['--font-mono']);
+
+const statuses = ['success', 'warning', 'info', 'critical'] as const;
+const statusClasses = {
+  success: 'bg-vault-status-success-subtle border-vault-status-success text-vault-status-success',
+  warning: 'bg-vault-status-warning-subtle border-vault-status-warning text-vault-status-warning',
+  info: 'bg-vault-status-info-subtle border-vault-status-info text-vault-status-info',
+  critical:
+    'bg-vault-status-critical-subtle border-vault-status-critical text-vault-status-critical',
 };
 
-const bootstrapColors = {
-  light: { hex: '#d7e9f2', name: 'Light' },
-  dark: { hex: '#363b42', name: 'Dark' },
-  primary: { hex: '#27abec', name: 'Primary' },
-  secondary: { hex: '#1b67a1', name: 'Secondary' },
-  info: { hex: '#f0d15e', name: 'Info' },
-  success: { hex: '#13c16a', name: 'Success' },
-  warning: { hex: '#eed210', name: 'Warning' },
-  danger: { hex: '#fe1b20', name: 'Danger' },
-};
-
-const neutralScale = [
-  { value: '0', hex: '#ffffff', oklch: 'oklch(100% 0 0)', name: 'Neutral 0' },
-  {
-    value: '50',
-    hex: '#f0fbff',
-    oklch: 'oklch(0.994 0.0084 197.02)',
-    name: 'Neutral 50',
-  },
-  {
-    value: '100',
-    hex: '#d7e9f2',
-    oklch: 'oklch(92% 0.012 230)',
-    name: 'Neutral 100',
-  },
-  {
-    value: '200',
-    hex: '#c5d9e5',
-    oklch: 'oklch(88% 0.012 230)',
-    name: 'Neutral 200',
-  },
-  {
-    value: '300',
-    hex: '#9bb5c7',
-    oklch: 'oklch(75% 0.015 230)',
-    name: 'Neutral 300',
-  },
-  {
-    value: '400',
-    hex: '#6d8a9f',
-    oklch: 'oklch(60% 0.018 230)',
-    name: 'Neutral 400',
-  },
-  {
-    value: '500',
-    hex: '#4a6275',
-    oklch: 'oklch(45% 0.02 230)',
-    name: 'Neutral 500',
-  },
-  {
-    value: '600',
-    hex: '#363b42',
-    oklch: 'oklch(0.3503 0.014 256.77)',
-    name: 'Neutral 600',
-  },
-  {
-    value: '700',
-    hex: '#353c44',
-    oklch: 'oklch(33% 0.015 254)',
-    name: 'Neutral 700',
-  },
-  {
-    value: '800',
-    hex: '#2e3540',
-    oklch: 'oklch(27% 0.014 254)',
-    name: 'Neutral 800',
-  },
-  {
-    value: '900',
-    hex: '#252b33',
-    oklch: 'oklch(21% 0.012 254)',
-    name: 'Neutral 900',
-  },
-  {
-    value: '950',
-    hex: '#1e2329',
-    oklch: 'oklch(17% 0.010 254)',
-    name: 'Neutral 950',
-  },
-  {
-    value: '1000',
-    hex: '#121517',
-    oklch: 'oklch(10% 0.007 254)',
-    name: 'Neutral 1000',
-  },
-];
-
-function ColorSwatch({
-  color,
-  name,
-  showOklch: _showOklch = false,
-}: {
-  color: string;
-  name: string;
-  showOklch?: boolean;
-}) {
+function ColorSwatch({ color, name }: { color: string; name: string }) {
   const [copied, setCopied] = useState(false);
 
   const copyColor = async () => {
@@ -161,30 +76,16 @@ function ColorSwatch({
     setTimeout(() => setCopied(false), 1500);
   };
 
-  const isLight =
-    color.startsWith('#f') ||
-    color.startsWith('#e') ||
-    color.startsWith('#d') ||
-    color.startsWith('#c') ||
-    color === '#ffffff';
-
   return (
     <div className="color-swatch group relative" onClick={copyColor}>
       <div
-        className="w-full aspect-square rounded-lg border-3 border-vault-border-strong flex items-end justify-start p-2"
+        className="w-full aspect-square rounded-lg border-3 border-vault-border-strong"
         style={{ backgroundColor: color }}
-      >
-        <span
-          className={`text-xs font-mono font-medium ${
-            isLight ? 'text-brand-black' : 'text-brand-white'
-          }`}
-        >
-          {color}
-        </span>
-      </div>
-      <p className="mt-2 text-sm font-medium text-vault-text-primary">{name}</p>
+      />
+      <p className="mt-2 text-sm font-medium text-vault-text-primary break-words">{name}</p>
+      <p className="text-xs font-mono text-vault-text-secondary break-words">{color}</p>
       {copied && (
-        <div className="absolute top-2 right-2 bg-brand-blue text-white px-2 py-1 rounded text-xs flex items-center gap-1">
+        <div className="absolute top-2 right-2 bg-vault-accent text-vault-accent-fg px-2 py-1 rounded text-xs flex items-center gap-1">
           <Check size={12} /> Copied
         </div>
       )}
@@ -202,6 +103,8 @@ function LogoPreview() {
         ? 'preview-bg-light'
         : 'preview-bg-checkerboard';
 
+  const bgStyle = themeStyle(bgMode === 'light' ? 'paper' : 'blink');
+
   return (
     <div className="space-y-8">
       <div className="flex items-center justify-between">
@@ -211,7 +114,7 @@ function LogoPreview() {
             onClick={() => setBgMode('dark')}
             className={`p-2 rounded border-2 ${
               bgMode === 'dark'
-                ? 'border-brand-blue bg-vault-surface-tertiary'
+                ? 'border-vault-accent bg-vault-surface-tertiary'
                 : 'border-vault-border-default'
             }`}
           >
@@ -221,7 +124,7 @@ function LogoPreview() {
             onClick={() => setBgMode('light')}
             className={`p-2 rounded border-2 ${
               bgMode === 'light'
-                ? 'border-brand-blue bg-vault-surface-tertiary'
+                ? 'border-vault-accent bg-vault-surface-tertiary'
                 : 'border-vault-border-default'
             }`}
           >
@@ -231,7 +134,7 @@ function LogoPreview() {
             onClick={() => setBgMode('checkerboard')}
             className={`p-2 rounded border-2 ${
               bgMode === 'checkerboard'
-                ? 'border-brand-blue bg-vault-surface-tertiary'
+                ? 'border-vault-accent bg-vault-surface-tertiary'
                 : 'border-vault-border-default'
             }`}
           >
@@ -246,6 +149,7 @@ function LogoPreview() {
           <h3 className="text-lg font-semibold mb-4">Primary Wordmark</h3>
           <div
             className={`${bgClass} rounded-lg p-8 flex items-center justify-center min-h-50 border-2 border-vault-border-default`}
+            style={bgStyle}
           >
             {bgMode === 'light' ? (
               <img
@@ -271,6 +175,7 @@ function LogoPreview() {
           <h3 className="text-lg font-semibold mb-4">Icon Mark</h3>
           <div
             className={`${bgClass} rounded-lg p-8 flex items-center justify-center min-h-50 border-2 border-vault-border-default`}
+            style={bgStyle}
           >
             <img
               src="/logos/mark.svg"
@@ -286,6 +191,7 @@ function LogoPreview() {
           <h3 className="text-lg font-semibold mb-4">Favicon</h3>
           <div
             className={`${bgClass} rounded-lg p-8 flex items-center justify-center gap-8 min-h-50 border-2 border-vault-border-default`}
+            style={bgStyle}
           >
             <div className="text-center">
               <img src="/logos/favicon.ico" alt="Favicon 16x16" className="w-4 h-4 mx-auto" />
@@ -308,8 +214,9 @@ function LogoPreview() {
           <h3 className="text-lg font-semibold mb-4">Clearspace Guide</h3>
           <div
             className={`${bgClass} rounded-lg p-8 flex items-center justify-center min-h-50 border-2 border-vault-border-default relative`}
+            style={bgStyle}
           >
-            <div className="border-2 border-dashed border-brand-blue/50 p-8 rounded">
+            <div className="border-2 border-dashed border-vault-accent/50 p-8 rounded">
               {bgMode === 'light' ? (
                 <img
                   src="/logos/wordmark-light.svg"
@@ -337,93 +244,35 @@ function LogoPreview() {
 function ColorPalette() {
   return (
     <div className="space-y-12">
-      {/* Brand Colors */}
-      <section>
-        <h2 className="text-2xl font-bold mb-6">Brand Colors</h2>
-        <div className="grid grid-cols-3 gap-6">
-          {Object.entries(brandColors).map(([key, color]) => (
-            <ColorSwatch key={key} color={color.hex} name={color.name} />
-          ))}
-        </div>
-      </section>
-
-      {/* Bootstrap Theme */}
-      <section>
-        <h2 className="text-2xl font-bold mb-6">Bootstrap Theme Colors</h2>
-        <div className="grid grid-cols-4 md:grid-cols-8 gap-4">
-          {Object.entries(bootstrapColors).map(([key, color]) => (
-            <ColorSwatch key={key} color={color.hex} name={color.name} />
-          ))}
-        </div>
-      </section>
-
-      {/* Neutral Scale */}
-      <section>
-        <h2 className="text-2xl font-bold mb-6">Neutral Scale</h2>
-        <div className="grid grid-cols-6 md:grid-cols-12 gap-2">
-          {neutralScale.map((color) => (
-            <div key={color.value} className="text-center">
-              <div
-                className="w-full aspect-square rounded border-2 border-vault-border-default cursor-pointer hover:scale-105 transition-transform"
-                style={{ backgroundColor: color.hex }}
-                title={`${color.name}\n${color.hex}\n${color.oklch}`}
-              />
-              <span className="text-xs text-vault-text-secondary mt-1 block">{color.value}</span>
+      {(['blink', 'paper'] as const).map((name) => (
+        <div
+          key={name}
+          className="space-y-8 rounded-lg p-6 bg-vault-surface-primary text-vault-text-primary"
+          style={themeStyle(name)}
+        >
+          <section>
+            <h2 className="text-2xl font-bold mb-6">
+              {name === 'blink' ? 'Blink (dark) Colors' : 'Paper (light) Colors'}
+            </h2>
+            <div className="grid grid-cols-4 md:grid-cols-8 gap-4">
+              {themeColors(name).map(([token, color]) => (
+                <ColorSwatch key={token} color={color} name={token.replace('--color-', '')} />
+              ))}
             </div>
-          ))}
-        </div>
-      </section>
+          </section>
 
-      {/* Semantic Colors Demo */}
-      <section>
-        <h2 className="text-2xl font-bold mb-6">Status Colors</h2>
-        <div className="grid grid-cols-4 gap-4">
-          <div
-            className="rounded-lg p-4 border-2"
-            style={{
-              backgroundColor: 'oklch(32% 0.08 155)',
-              borderColor: 'oklch(50% 0.14 155)',
-            }}
-          >
-            <span className="text-sm font-medium" style={{ color: '#13c16a' }}>
-              Success
-            </span>
-          </div>
-          <div
-            className="rounded-lg p-4 border-2"
-            style={{
-              backgroundColor: 'oklch(40% 0.10 95)',
-              borderColor: 'oklch(65% 0.15 95)',
-            }}
-          >
-            <span className="text-sm font-medium" style={{ color: '#eed210' }}>
-              Warning
-            </span>
-          </div>
-          <div
-            className="rounded-lg p-4 border-2"
-            style={{
-              backgroundColor: 'oklch(40% 0.08 85)',
-              borderColor: 'oklch(65% 0.12 85)',
-            }}
-          >
-            <span className="text-sm font-medium" style={{ color: '#f0d15e' }}>
-              Info
-            </span>
-          </div>
-          <div
-            className="rounded-lg p-4 border-2"
-            style={{
-              backgroundColor: 'oklch(30% 0.10 25)',
-              borderColor: 'oklch(45% 0.18 25)',
-            }}
-          >
-            <span className="text-sm font-medium" style={{ color: '#fe1b20' }}>
-              Danger
-            </span>
-          </div>
+          <section>
+            <h2 className="text-2xl font-bold mb-6">Status Colors</h2>
+            <div className="grid grid-cols-4 gap-4">
+              {statuses.map((status) => (
+                <div key={status} className={`rounded-lg p-4 border-2 ${statusClasses[status]}`}>
+                  <span className="text-sm font-medium capitalize">{status}</span>
+                </div>
+              ))}
+            </div>
+          </section>
         </div>
-      </section>
+      ))}
     </div>
   );
 }
@@ -474,10 +323,10 @@ function Typography() {
           </div>
           <div>
             <span className="text-xs text-vault-text-secondary font-mono">
-              Code / JetBrains Mono / 400
+              Code / {monoFont} / 400
             </span>
             <p className="font-mono text-sm text-vault-text-primary">
-              --vault-accent: oklch(0.7031 0.1426 236.68);
+              {`--color-cta-primary: ${vaultTheme.theme.blink['--color-cta-primary']};`}
             </p>
           </div>
         </div>
@@ -488,7 +337,7 @@ function Typography() {
         <h2 className="text-2xl font-bold mb-6">Font Families</h2>
         <div className="grid grid-cols-2 gap-6">
           <div className="card-brutalist">
-            <h3 className="text-lg font-semibold mb-4">Inter (Primary)</h3>
+            <h3 className="text-lg font-semibold mb-4">{sansFont} (Primary)</h3>
             <p className="text-vault-text-secondary mb-4">Headlines, body text, UI elements</p>
             <div className="space-y-2">
               <p className="font-normal">Regular (400) – The quick brown fox</p>
@@ -499,7 +348,7 @@ function Typography() {
             </div>
           </div>
           <div className="card-brutalist">
-            <h3 className="text-lg font-semibold mb-4 font-mono">JetBrains Mono (Code)</h3>
+            <h3 className="text-lg font-semibold mb-4 font-mono">{monoFont} (Code)</h3>
             <p className="text-vault-text-secondary mb-4">Code blocks, technical content</p>
             <div className="space-y-2 font-mono">
               <p className="font-normal">Regular (400) – function blinkIt() {`{}`}</p>
@@ -556,7 +405,7 @@ function MockWebsite() {
         <section className="px-6 py-16 text-center bg-vault-surface-primary">
           <h1 className="text-5xl md:text-6xl font-extrabold tracking-tight mb-6">
             One vault for everything your AI needs.{' '}
-            <span className="text-brand-blue">AI-ready in a Blink.</span>
+            <span className="text-vault-accent">AI-ready in a Blink.</span>
           </h1>
           <p className="text-xl text-vault-text-secondary max-w-2xl mx-auto mb-8">
             Sync drives, send what matters from apps, and make every format AI-ready in one vault.
@@ -575,8 +424,8 @@ function MockWebsite() {
         <section className="px-6 py-12 bg-vault-surface-secondary border-t-3 border-vault-border-strong">
           <div className="grid grid-cols-3 gap-6">
             <div className="card-brutalist">
-              <div className="w-12 h-12 rounded-lg bg-brand-blue/20 flex items-center justify-center mb-4">
-                <Zap className="text-brand-blue" size={24} />
+              <div className="w-12 h-12 rounded-lg bg-vault-accent-subtle flex items-center justify-center mb-4">
+                <Zap className="text-vault-accent" size={24} />
               </div>
               <h3 className="text-lg font-semibold mb-2">From everywhere. Into one place.</h3>
               <p className="text-vault-text-secondary text-sm">
@@ -585,8 +434,8 @@ function MockWebsite() {
               </p>
             </div>
             <div className="card-brutalist">
-              <div className="w-12 h-12 rounded-lg bg-brand-blue/20 flex items-center justify-center mb-4">
-                <Search className="text-brand-blue" size={24} />
+              <div className="w-12 h-12 rounded-lg bg-vault-accent-subtle flex items-center justify-center mb-4">
+                <Search className="text-vault-accent" size={24} />
               </div>
               <h3 className="text-lg font-semibold mb-2">Find by Memory</h3>
               <p className="text-vault-text-secondary text-sm">
@@ -594,8 +443,8 @@ function MockWebsite() {
               </p>
             </div>
             <div className="card-brutalist">
-              <div className="w-12 h-12 rounded-lg bg-brand-blue/20 flex items-center justify-center mb-4">
-                <Lock className="text-brand-blue" size={24} />
+              <div className="w-12 h-12 rounded-lg bg-vault-accent-subtle flex items-center justify-center mb-4">
+                <Lock className="text-vault-accent" size={24} />
               </div>
               <h3 className="text-lg font-semibold mb-2">Locked by Vaultica</h3>
               <p className="text-vault-text-secondary text-sm">
@@ -692,7 +541,7 @@ function ComponentShowcase() {
               Heavy 3px borders with strong contrast.
             </p>
           </div>
-          <div className="card-brutalist hover:border-brand-blue transition-colors cursor-pointer">
+          <div className="card-brutalist hover:border-vault-accent transition-colors cursor-pointer">
             <h4 className="font-semibold mb-2">Interactive Card</h4>
             <p className="text-vault-text-secondary text-sm">Hover to see accent border.</p>
           </div>
@@ -707,36 +556,20 @@ function ComponentShowcase() {
       <section>
         <h3 className="text-lg font-semibold mb-4">Badges</h3>
         <div className="card-brutalist flex flex-wrap gap-3">
-          <span
-            className="px-3 py-1 rounded text-sm font-medium"
-            style={{
-              backgroundColor: 'oklch(30% 0.015 256)',
-              color: '#d7e9f2',
-            }}
-          >
+          <span className="px-3 py-1 rounded text-sm font-medium bg-vault-surface-tertiary text-vault-text-secondary">
             Default
           </span>
-          <span className="px-3 py-1 rounded text-sm font-medium bg-brand-blue/20 text-brand-blue">
+          <span className="px-3 py-1 rounded text-sm font-medium bg-vault-accent-subtle text-vault-accent">
             Accent
           </span>
-          <span
-            className="px-3 py-1 rounded text-sm font-medium"
-            style={{ backgroundColor: 'oklch(32% 0.08 155)', color: '#13c16a' }}
-          >
-            Success
-          </span>
-          <span
-            className="px-3 py-1 rounded text-sm font-medium"
-            style={{ backgroundColor: 'oklch(40% 0.10 95)', color: '#eed210' }}
-          >
-            Warning
-          </span>
-          <span
-            className="px-3 py-1 rounded text-sm font-medium"
-            style={{ backgroundColor: 'oklch(30% 0.10 25)', color: '#fe1b20' }}
-          >
-            Danger
-          </span>
+          {(['success', 'warning', 'critical'] as const).map((status) => (
+            <span
+              key={status}
+              className={`px-3 py-1 rounded text-sm font-medium capitalize ${statusClasses[status]}`}
+            >
+              {status}
+            </span>
+          ))}
         </div>
       </section>
     </div>
@@ -897,7 +730,7 @@ function IconButtonShowcase() {
           </div>
           <div className="flex flex-col items-center gap-2">
             <button
-              className="p-2.5 rounded-lg text-brand-blue bg-vault-surface-tertiary scale-95"
+              className="p-2.5 rounded-lg text-vault-accent bg-vault-surface-tertiary scale-95"
               aria-label="Active"
             >
               <Copy size={20} />
@@ -906,7 +739,7 @@ function IconButtonShowcase() {
           </div>
           <div className="flex flex-col items-center gap-2">
             <button
-              className="p-2.5 rounded-lg text-vault-text-secondary outline-2 outline-offset-2 outline-brand-blue"
+              className="p-2.5 rounded-lg text-vault-text-secondary outline-2 outline-offset-2 outline-vault-accent"
               aria-label="Focus"
             >
               <Copy size={20} />
@@ -925,7 +758,7 @@ function IconButtonShowcase() {
           </div>
           <div className="flex flex-col items-center gap-2">
             <button
-              className="p-2.5 rounded-lg text-brand-blue bg-brand-blue/10"
+              className="p-2.5 rounded-lg text-vault-accent bg-vault-accent-subtle"
               aria-label="Selected"
             >
               <Copy size={20} />
@@ -991,7 +824,7 @@ function IconButtonShowcase() {
           <button className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-vault-text-secondary hover:text-vault-text-primary hover:bg-vault-surface-tertiary transition-all">
             <Upload size={18} /> Upload
           </button>
-          <button className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-brand-blue bg-brand-blue/10 hover:bg-brand-blue/20 transition-all">
+          <button className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-vault-accent bg-vault-accent-subtle hover:bg-vault-accent/20 transition-all">
             <Download size={18} /> Download
           </button>
         </div>
@@ -1024,37 +857,37 @@ export default function Home() {
           <Tabs.List className="flex gap-2 border-b-3 border-vault-border-default pb-4">
             <Tabs.Trigger
               value="logo"
-              className="flex items-center gap-2 px-4 py-2 rounded-t font-medium text-vault-text-secondary data-[state=active]:text-brand-blue data-[state=active]:bg-vault-surface-secondary data-[state=active]:border-3 data-[state=active]:border-b-0 data-[state=active]:border-vault-border-strong transition-colors"
+              className="flex items-center gap-2 px-4 py-2 rounded-t font-medium text-vault-text-secondary data-[state=active]:text-vault-accent data-[state=active]:bg-vault-surface-secondary data-[state=active]:border-3 data-[state=active]:border-b-0 data-[state=active]:border-vault-border-strong transition-colors"
             >
               <Image size={18} /> Logos
             </Tabs.Trigger>
             <Tabs.Trigger
               value="colors"
-              className="flex items-center gap-2 px-4 py-2 rounded-t font-medium text-vault-text-secondary data-[state=active]:text-brand-blue data-[state=active]:bg-vault-surface-secondary data-[state=active]:border-3 data-[state=active]:border-b-0 data-[state=active]:border-vault-border-strong transition-colors"
+              className="flex items-center gap-2 px-4 py-2 rounded-t font-medium text-vault-text-secondary data-[state=active]:text-vault-accent data-[state=active]:bg-vault-surface-secondary data-[state=active]:border-3 data-[state=active]:border-b-0 data-[state=active]:border-vault-border-strong transition-colors"
             >
               <Palette size={18} /> Colors
             </Tabs.Trigger>
             <Tabs.Trigger
               value="typography"
-              className="flex items-center gap-2 px-4 py-2 rounded-t font-medium text-vault-text-secondary data-[state=active]:text-brand-blue data-[state=active]:bg-vault-surface-secondary data-[state=active]:border-3 data-[state=active]:border-b-0 data-[state=active]:border-vault-border-strong transition-colors"
+              className="flex items-center gap-2 px-4 py-2 rounded-t font-medium text-vault-text-secondary data-[state=active]:text-vault-accent data-[state=active]:bg-vault-surface-secondary data-[state=active]:border-3 data-[state=active]:border-b-0 data-[state=active]:border-vault-border-strong transition-colors"
             >
               <Type size={18} /> Typography
             </Tabs.Trigger>
             <Tabs.Trigger
               value="components"
-              className="flex items-center gap-2 px-4 py-2 rounded-t font-medium text-vault-text-secondary data-[state=active]:text-brand-blue data-[state=active]:bg-vault-surface-secondary data-[state=active]:border-3 data-[state=active]:border-b-0 data-[state=active]:border-vault-border-strong transition-colors"
+              className="flex items-center gap-2 px-4 py-2 rounded-t font-medium text-vault-text-secondary data-[state=active]:text-vault-accent data-[state=active]:bg-vault-surface-secondary data-[state=active]:border-3 data-[state=active]:border-b-0 data-[state=active]:border-vault-border-strong transition-colors"
             >
               <Layout size={18} /> Components
             </Tabs.Trigger>
             <Tabs.Trigger
               value="icons"
-              className="flex items-center gap-2 px-4 py-2 rounded-t font-medium text-vault-text-secondary data-[state=active]:text-brand-blue data-[state=active]:bg-vault-surface-secondary data-[state=active]:border-3 data-[state=active]:border-b-0 data-[state=active]:border-vault-border-strong transition-colors"
+              className="flex items-center gap-2 px-4 py-2 rounded-t font-medium text-vault-text-secondary data-[state=active]:text-vault-accent data-[state=active]:bg-vault-surface-secondary data-[state=active]:border-3 data-[state=active]:border-b-0 data-[state=active]:border-vault-border-strong transition-colors"
             >
               <MousePointerClick size={18} /> Icon Buttons
             </Tabs.Trigger>
             <Tabs.Trigger
               value="website"
-              className="flex items-center gap-2 px-4 py-2 rounded-t font-medium text-vault-text-secondary data-[state=active]:text-brand-blue data-[state=active]:bg-vault-surface-secondary data-[state=active]:border-3 data-[state=active]:border-b-0 data-[state=active]:border-vault-border-strong transition-colors"
+              className="flex items-center gap-2 px-4 py-2 rounded-t font-medium text-vault-text-secondary data-[state=active]:text-vault-accent data-[state=active]:bg-vault-surface-secondary data-[state=active]:border-3 data-[state=active]:border-b-0 data-[state=active]:border-vault-border-strong transition-colors"
             >
               <Eye size={18} /> Mock Website
             </Tabs.Trigger>

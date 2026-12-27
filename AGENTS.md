@@ -71,7 +71,8 @@ Gotchas:
 - Consumers hash `theme.css`, `tailwind.config.js` and `tokens.js` byte for byte. `pnpm build` keeps
   unchanged files identical. `pnpm clean` followed by a build writes new timestamps and changes the
   hash, so do not commit that.
-- The preview app keeps its own copy of the retired blue palette and does not read `dist/`.
+- The preview app imports `dist/theme.css` and `tokens/vault-theme.json`. `pnpm check:tokens` fails
+  on hardcoded colors, retired color names or retired fonts in `preview/src/`.
 
 ## Non-negotiable rules
 
@@ -115,7 +116,7 @@ pnpm verify          # ~1 min, needs network: check + audit + build + preview ap
 | --- | --- |
 | `pnpm lint` | Biome + markdownlint |
 | `pnpm typecheck` | `tsc --noEmit` |
-| `pnpm validate`, `pnpm check:tokens` | Token structure, required files |
+| `pnpm validate`, `pnpm check:tokens` | Token structure, required files, no copied values in the preview app |
 | `pnpm check:dist` | `dist/` matches `tokens/` (writes nothing) |
 | `pnpm check:truth` | Truth docs vs sources (also: `pnpm truth ...`) |
 | `pnpm test` | `dist/` as consumers load it, build script, hash script, example |
