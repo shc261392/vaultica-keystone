@@ -2,18 +2,19 @@
   "version": 1,
   "docs": {
     "docs/truth/DEVOPS.md": {
-      "docHash": "14ab6d322167827d",
-      "verifiedAt": "2026-12-05T05:33:22.179Z",
+      "docHash": "82c63a0f6c824da2",
+      "verifiedAt": "2026-12-26T20:37:15.623Z",
       "files": {
-        ".github/workflows/ci.yml": "f27f8e45efe52cda59cb5efd1e3b2375d7c44507",
+        ".github/workflows/ci.yml": "bcb766e47c419c6851f12b71af095d04bbd5baca",
         ".husky/pre-commit": "e6ba709ebde2606ba603bbb15102efc633580d93",
-        "package.json": "15a2ea6fd8e0230e578385e8b2be0911d77ccc46"
+        "package.json": "97ef89009efb1052162967d66152f04d6e872b10"
       },
       "last": {
         "changed": [
+          ".github/workflows/ci.yml",
           "package.json"
         ],
-        "reason": "cross-spawn override constrained to ^7.1.1 (v8 is ESM-only)"
+        "reason": "CI is now two quick jobs; added check, check:dist, check:audit and test scripts; Biome version pinned"
       }
     }
   }

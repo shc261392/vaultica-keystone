@@ -6,9 +6,9 @@
   "license": "UNLICENSED",
   "private": true,
   "volta": {
-    "node": "24.13.1"
+    "node": "24.24.0"
   },
-  "packageManager": "pnpm@10.29.3",
+  "packageManager": "pnpm@10.34.10",
   "repository": {
     "type": "git",
     "url": "https://github.com/vaultica/keystone.git"
@@ -23,42 +23,47 @@
   ],
   "scripts": {
     "build": "tsx scripts/build-tokens.ts",
+    "check:dist": "tsx scripts/build-tokens.ts --check",
     "build:social": "tsx scripts/build-social.ts",
     "build:logo": "tsx scripts/build-company-logo.ts",
     "build:app-logo": "tsx scripts/build-app-logo.ts",
     "validate": "tsx scripts/validate.ts",
     "prebuild": "tsx scripts/validate.ts",
-    "watch": "nodemon --watch tokens --ext json --exec 'tsx scripts/build-tokens.ts'",
+    "watch": "tsx watch --include 'tokens/*.json' scripts/build-tokens.ts",
     "clean": "rm -rf dist/*",
-    "rebuild": "rm -rf dist/* && tsx scripts/build-tokens.ts",
+    "rebuild": "pnpm build",
     "preview": "pnpm --dir preview dev",
     "preview:install": "pnpm --dir preview install",
     "preview:build": "pnpm --dir preview build",
     "lint": "biome check scripts/ preview/src/ && markdownlint-cli2 '**/*.md' '#node_modules' '#preview'",
-    "lint:fix": "biome check --write scripts/",
-    "format": "biome format --write src/ scripts/",
+    "lint:fix": "biome check --write scripts/ preview/src/ && markdownlint-cli2 --fix '**/*.md' '#node_modules' '#preview'",
+    "format": "biome format --write scripts/ preview/src/",
     "typecheck": "tsc --noEmit",
     "truth": "node scripts/truth.mjs",
     "check:truth": "node scripts/truth.mjs check",
-    "audit": "pnpm audit --audit-level=moderate",
+    "audit": "pnpm check:audit",
+    "check:audit": "pnpm audit --audit-level=moderate && pnpm --dir preview audit --audit-level=moderate",
     "check:tokens": "tsx scripts/check-tokens-files.ts",
     "preview:typecheck": "pnpm --dir preview type-check",
-    "verify": "pnpm lint && pnpm typecheck && pnpm validate && pnpm check:tokens && pnpm check:truth && pnpm audit && pnpm build && pnpm preview:typecheck && NODE_ENV=production pnpm preview:build && test -d preview/.next",
+    "test": "node --test tests/*.test.mjs",
+    "example": "node examples/use-tokens.mjs",
+    "example:tailwind": "node examples/tailwind-v4/build.mjs",
+    "check": "pnpm lint && pnpm typecheck && pnpm validate && pnpm check:tokens && pnpm check:dist && pnpm check:truth && pnpm test",
+    "verify": "pnpm check && pnpm check:audit && pnpm build && pnpm preview:typecheck && pnpm example:tailwind && NODE_ENV=production pnpm preview:build && test -d preview/.next",
     "prepare": "husky"
   },
   "devDependencies": {
-    "@commitlint/cli": "^20.5.3",
-    "@commitlint/config-conventional": "^20.5.3",
-    "@commitlint/types": "^20.5.0",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@commitlint/types": "^21.3.0",
     "@resvg/resvg-js": "^2.6.2",
-    "@types/node": "^25.9.9",
-    "cspell": "^8.19.4",
+    "@types/node": "^26.6.12",
+    "cspell": "^10.7.0",
     "husky": "^9.1.7",
-    "lint-staged": "^15.5.2",
-    "markdownlint-cli2": "^0.24.0",
-    "nodemon": "^3.1.14",
-    "tsx": "^4.23.15",
-    "typescript": "^5.9.3"
+    "lint-staged": "^17.7.1",
+    "markdownlint-cli2": "^0.25.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
   },
   "lint-staged": {
     "scripts/**/*.ts": [
@@ -85,10 +90,7 @@
       "esbuild"
     ],
     "overrides": {
-      "re2js": ">=2.8.7",
-      "katex": ">=0.18.2",
-      "cross-spawn": "^7.1.1",
-      "minimatch": ">=11.0.8"
+      "katex": "^0.18.2"
     }
   }
 }

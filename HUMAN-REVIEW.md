@@ -19,13 +19,12 @@
 
 ## Logo Assets
 
-- [x] Blink icon mark (`blink-icon.svg`)
-- [x] BlinkVault wordmark dark (`blink-vault-logo-dark.svg`)
-- [x] BlinkVault wordmark light (`blink-vault-logo-light.svg`)
-- [x] Blink horizontal lockup (`blink-with-icon-horizontal.svg`)
-- [x] BlinkVault horizontal lockup (`blink-vault-with-icon-horizontal.svg`)
-- [x] Favicon (`favicon.ico`) — generated from blink-icon.svg
-- [ ] App icons (iOS/Android) — when needed
+- [x] BlinkVault mark (`mark.svg`, `mark-mono.svg`)
+- [x] BlinkVault wordmark (`wordmark-light.svg`, `wordmark-dark.svg`)
+- [x] Favicon and app icons (`favicon.ico`, `apple-touch-icon.png`, `icon-*.png`)
+- [x] Vaultica company mark and logo (`vaultica-*.svg`)
+
+Full list: [`assets/logos/README.md`](assets/logos/README.md).
 
 ## Future Considerations
 

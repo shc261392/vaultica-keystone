@@ -1,0 +1,4 @@
+/* What a consumer app's global stylesheet looks like (Tailwind CSS v4, no tailwind.config).
+   In a consumer repo the path is "../../vaultica-keystone/dist/theme.css". */
+@import "tailwindcss" source("./");
+@import "../../dist/theme.css";

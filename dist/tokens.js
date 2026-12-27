@@ -1,6 +1,6 @@
 /**
  * Vaultica Design Tokens - JavaScript Export
- * Generated: 2026-10-30T06:21:50.119Z
+ * Generated: 2026-12-26T20:32:34.498Z
  * 
  * Usage:
  * import { tokens } from '@vaultica/keystone';
@@ -288,12 +288,9 @@ export const tokens = {
   "zIndex_toast": "80"
 };
 
-// CSS variable helper
+// CSS variable helper. Keeps the underscore in decimal steps: spacing_0_5 -> --spacing-0_5
 export function cssVar(name) {
-  return `var(--${name.replace(/_/g, '-')})`;
+  return `var(--${name.replace(/_(?!(?<=\d_)\d)/g, '-')})`;
 }
-
-// Type definitions
-export type TokenName = keyof typeof tokens;
 
 export default tokens;

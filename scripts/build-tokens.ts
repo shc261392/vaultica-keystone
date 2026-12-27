@@ -7,7 +7,11 @@
  * - Tailwind CSS config
  * - JavaScript/TypeScript exports
  *
- * Usage: npx tsx scripts/build-tokens.ts
+ * Usage: pnpm build                       write dist/
+ *        pnpm check:dist                  exit 1 if dist/ is out of date, write nothing
+ *
+ * Output is deterministic: a file whose content did not change keeps its old `Generated:`
+ * timestamp, so rebuilding does not dirty dist/ or change a consumer's .keystone-hash.
  */
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -19,6 +23,10 @@ const __dirname = fileURLToPath(new URL('.', import.meta.url));
 // Paths
 const TOKENS_DIR = join(__dirname, '..', 'tokens');
 const DIST_DIR = join(__dirname, '..', 'dist');
+
+// --check: compare with dist/ instead of writing it
+const CHECK_ONLY = process.argv.includes('--check');
+const staleFiles: string[] = [];
 
 // Type definitions
 interface TokenValue {
@@ -39,9 +47,32 @@ type CSSVariables = {
   [name: string]: string;
 };
 
-// Ensure dist directory exists
-if (!existsSync(DIST_DIR)) {
+const GENERATED_LINE = /^ \* Generated: .*$/m;
+
+/**
+ * Write one dist/ file. If only the timestamp would change, keep the existing file as is.
+ */
+function writeOutput(fileName: string, content: string): void {
+  const outputPath = join(DIST_DIR, fileName);
+  const current = existsSync(outputPath) ? readFileSync(outputPath, 'utf8') : null;
+
+  if (
+    current !== null &&
+    current.replace(GENERATED_LINE, '') === content.replace(GENERATED_LINE, '')
+  ) {
+    console.log(`✓ Unchanged ${outputPath}`);
+    return;
+  }
+
+  if (CHECK_ONLY) {
+    staleFiles.push(fileName);
+    console.error(`❌ Out of date: ${outputPath}`);
+    return;
+  }
+
   mkdirSync(DIST_DIR, { recursive: true });
+  writeFileSync(outputPath, content);
+  console.log(`✓ Generated ${outputPath}`);
 }
 
 /**
@@ -136,34 +167,21 @@ function resolveReference(
     return String(value);
   }
 
-  const refPattern = /\{([^}]+)\}/g;
-  let resolved = value;
-  let match: RegExpExecArray | null = null;
-
-  match = refPattern.exec(value);
-  while (match !== null) {
-    const refPath = match[1];
-
-    // Prevent circular references
+  return value.replace(/\{([^}]+)\}/g, (match, refPath: string) => {
+    // `visited` holds only the references on the current path, so using one token twice in a
+    // value is fine and only a real cycle is an error.
     if (visited.has(refPath)) {
-      console.warn(`⚠ Circular reference detected: ${refPath}`);
-      continue;
+      throw new Error(`Circular token reference: ${[...visited, refPath].join(' -> ')}`);
     }
-    visited.add(refPath);
 
     const refValue = getNestedValue(allTokens, refPath);
-    if (refValue !== undefined) {
-      const resolvedRef =
-        typeof refValue === 'object' && 'value' in refValue
-          ? resolveReference(refValue.value, allTokens, visited)
-          : resolveReference(refValue, allTokens, visited);
-      resolved = resolved.replace(match[0], resolvedRef);
+    if (refValue === undefined) {
+      return match;
     }
 
-    match = refPattern.exec(value);
-  }
-
-  return resolved;
+    const target = typeof refValue === 'object' && 'value' in refValue ? refValue.value : refValue;
+    return resolveReference(target, allTokens, new Set([...visited, refPath]));
+  });
 }
 
 /**
@@ -301,9 +319,7 @@ function generateCSS(tokens: TokenCollection): CSSVariables {
     console.warn(`⚠ Missing vault-theme.json`);
   }
 
-  const outputPath = join(DIST_DIR, 'theme.css');
-  writeFileSync(outputPath, css);
-  console.log(`✓ Generated ${outputPath}`);
+  writeOutput('theme.css', css);
 
   return cssVars;
 }
@@ -401,9 +417,7 @@ function generateTailwindConfig(_tokens: TokenCollection): void {
 module.exports = ${JSON.stringify(config, null, 2)};
 `;
 
-  const outputPath = join(DIST_DIR, 'tailwind.config.js');
-  writeFileSync(outputPath, content);
-  console.log(`✓ Generated ${outputPath}`);
+  writeOutput('tailwind.config.js', content);
 }
 
 /**
@@ -431,20 +445,15 @@ function generateJSExports(_tokens: TokenCollection, cssVars: CSSVariables): voi
 
 export const tokens = ${JSON.stringify(jsTokens, null, 2)};
 
-// CSS variable helper
+// CSS variable helper. Keeps the underscore in decimal steps: spacing_0_5 -> --spacing-0_5
 export function cssVar(name) {
-  return \`var(--\${name.replace(/_/g, '-')})\`;
+  return \`var(--\${name.replace(/_(?!(?<=\\d_)\\d)/g, '-')})\`;
 }
-
-// Type definitions
-export type TokenName = keyof typeof tokens;
 
 export default tokens;
 `;
 
-  const outputPath = join(DIST_DIR, 'tokens.js');
-  writeFileSync(outputPath, content);
-  console.log(`✓ Generated ${outputPath}`);
+  writeOutput('tokens.js', content);
 
   // Also generate TypeScript definitions
   const dtsContent = `/**
@@ -465,9 +474,7 @@ export type TokenName = keyof typeof tokens;
 export default tokens;
 `;
 
-  const dtsPath = join(DIST_DIR, 'tokens.d.ts');
-  writeFileSync(dtsPath, dtsContent);
-  console.log(`✓ Generated ${dtsPath}`);
+  writeOutput('tokens.d.ts', dtsContent);
 }
 
 /**
@@ -486,7 +493,17 @@ function build(): void {
     generateTailwindConfig(tokens);
     generateJSExports(tokens, cssVars);
 
-    console.log('\n═'.repeat(40));
+    console.log(`\n${'═'.repeat(40)}`);
+
+    if (CHECK_ONLY) {
+      if (staleFiles.length > 0) {
+        console.error(`❌ dist/ is out of date: ${staleFiles.join(', ')}. Run: pnpm build`);
+        process.exit(1);
+      }
+      console.log('✅ dist/ matches tokens/');
+      return;
+    }
+
     console.log('✅ Build complete!\n');
     console.log('Output files:');
     console.log('  - dist/theme.css');
