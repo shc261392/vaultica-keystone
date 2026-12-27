@@ -2,19 +2,19 @@
   "version": 1,
   "docs": {
     "docs/truth/DEVOPS.md": {
-      "docHash": "82c63a0f6c824da2",
-      "verifiedAt": "2026-12-26T20:37:15.623Z",
+      "docHash": "ed0593804a09e263",
+      "verifiedAt": "2026-12-27T03:32:59.272Z",
       "files": {
-        ".github/workflows/ci.yml": "bcb766e47c419c6851f12b71af095d04bbd5baca",
+        ".github/workflows/ci.yml": "eb1e5c064a41f84d22d85fd30b12cf5e6ec2384a",
         ".husky/pre-commit": "e6ba709ebde2606ba603bbb15102efc633580d93",
-        "package.json": "97ef89009efb1052162967d66152f04d6e872b10"
+        "package.json": "0c98b1438b92ec4706f135d32eae9e2259918e4a"
       },
       "last": {
         "changed": [
           ".github/workflows/ci.yml",
           "package.json"
         ],
-        "reason": "CI is now two quick jobs; added check, check:dist, check:audit and test scripts; Biome version pinned"
+        "reason": "Biome is now an exact devDependency used by scripts, hook and CI instead of a system binary"
       }
     }
   }

@@ -6,9 +6,7 @@ Checks and releases are done by hand with `package.json` scripts. GitHub Actions
 ## Prerequisites
 
 - Node 24 or newer (Volta pins 24.24.0) and pnpm 10 (`packageManager` in `package.json`).
-- Biome 2.6.12 as a system binary (`npm install -g @biomejs/biome@2.6.12` or
-  `brew install biome`); it is not an npm dependency.
-- Dependencies: `pnpm install` and, for the preview app, `pnpm preview:install`.
+- Dependencies: `pnpm install` (includes Biome) and, for the preview app, `pnpm preview:install`.
 - Network access for `pnpm check:audit`.
 
 ## Quick check

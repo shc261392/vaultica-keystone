@@ -13,7 +13,6 @@ Single Source of Truth for the **BlinkVault** brand. Design tokens, AI context, 
 ## Quick Start
 
 ```bash
-npm install -g @biomejs/biome@2.6.12   # Linter, installed as a system binary
 pnpm install && pnpm preview:install   # Node 24 or newer, pnpm 10
 pnpm check                             # Quick checks, about 15 seconds
 pnpm build                             # Build tokens

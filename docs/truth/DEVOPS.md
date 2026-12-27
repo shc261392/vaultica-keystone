@@ -20,7 +20,7 @@ any code change. See `docs/guide/testing-and-deployment.md`.
 | Tool | Version | Notes |
 |------|---------|-------|
 | Node.js | 24.24.0 | Via Volta. `engines` allows 24 and newer |
-| Biome | 2.6.12 | System binary; same version in `ci.yml` |
+| Biome | 2.6.12 | Exact devDependency; local scripts, the pre-commit hook and CI all use it |
 | TypeScript | ^7.1.2 | Type check only; `tsx` runs the scripts |
 | Markdownlint | cli2 ^0.25.0 | Markdown linting |
 | @resvg/resvg-js | 2.6.2 | Renders the social kit PNGs (`pnpm build:social`) and the Vaultica logo, icon and Stripe PNGs (`pnpm build:logo`), and the BlinkVault app mark and icons (`pnpm build:app-logo`) |

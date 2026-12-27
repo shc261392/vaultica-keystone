@@ -23,7 +23,7 @@ here ships to all four.
 
 - **Stack:** TypeScript 7 (strict) · Node 24 or newer (Volta pins 24) · pnpm 10 · token build via
   `tsx`.
-- **Quality:** Biome (system binary, **not** an npm package) · markdownlint-cli2 · cspell (manual,
+- **Quality:** Biome (exact version pinned in `package.json`) · markdownlint-cli2 · cspell (manual,
   not in the gate) · husky pre-commit (commitlint is installed but no `commit-msg` hook runs it).
 - **Brand:** BlinkVault (product, by Vaultica) — "Dump anything. Ask anything. See the source."
   Design: "Quiet instrument" — Geist / Geist Mono, dark **blink** + light **paper** themes, sparse
@@ -36,7 +36,6 @@ here ships to all four.
 ## Setup
 
 ```bash
-npm install -g @biomejs/biome@2.6.12        # or: brew install biome
 pnpm install && pnpm preview:install        # two lockfiles: / and /preview
 pnpm check                                  # should pass on a clean clone
 ```
